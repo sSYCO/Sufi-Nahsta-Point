@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5E1E26">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sufi Nashta Point &middot; Hisab</title>
+<style>
+  :root{
+    --bg:#F2E9D8;
+    --surface:#FFFDF9;
+    --surface-alt:#F7EFDC;
+    --ink:#2E1D16;
+    --ink-light:#8B7360;
+    --maroon:#7A2731;
+    --maroon-dark:#551B22;
+    --gold:#C9973B;
+    --gold-light:#E9CE8E;
+    --green:#3F7D5C;
+    --green-bg:#E4F0E8;
+    --red:#C0392B;
+    --red-bg:#FBEAE7;
+    --line:#E6D9C0;
+    --radius:16px;
+    --shadow:0 2px 10px rgba(46,29,22,0.07);
+    --shadow-lg:0 12px 32px rgba(46,29,22,0.14);
+    --font-d: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Times New Roman", "Noto Serif", serif;
+    --font-m: ui-monospace, "SF Mono", "Cascadia Code", "Roboto Mono", Consolas, monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;min-height:100%;}
+  body{
+    background:var(--bg);
+    font-family:var(--font-d);
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+
+  #app{
+    width:100%;
+    max-width:520px;
+    min-height:100vh;
+    background:var(--bg);
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* ---------------- Header ---------------- */
+  header.top{
+    background:linear-gradient(135deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+    color:#FBF3E4;
+    padding:26px 20px 24px;
+    text-align:center;
+    border-radius:0 0 26px 26px;
+    box-shadow:var(--shadow-lg);
+    position:relative;
+    z-index:5;
+  }
+  header.top .ornament{
+    font-size:13px; letter-spacing:6px; color:var(--gold-light); margin-bottom:6px; opacity:0.9;
+  }
+  header.top h1{
+    margin:0; font-family:var(--font-serif); font-size:clamp(24px,5vw,30px); font-weight:700;
+    letter-spacing:0.5px;
+  }
+  header.top .tagline{
+    margin-top:6px; font-size:12.5px; letter-spacing:0.5px; color:var(--gold-light); font-style:italic;
+  }
+  header.top .datestamp{
+    margin-top:14px; font-family:var(--font-m); font-size:11.5px; color:#FBF3E4;
+    background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.2);
+    padding:5px 14px; border-radius:20px; display:inline-block;
+  }
+
+  .banner{
+    margin:16px 16px 0; background:var(--red-bg); color:var(--red);
+    border:1px solid var(--red); border-radius:12px; padding:14px 16px;
+    font-size:13px; line-height:1.6; display:none; box-shadow:var(--shadow);
+  }
+  .banner.show{display:block;}
+  .banner button{margin-top:10px; background:var(--red); color:#fff; border:none; padding:9px 16px; border-radius:20px; font-weight:700; font-size:13px; cursor:pointer;}
+
+  main{flex:1; padding:6px 16px 100px; overflow-y:auto;}
+  .tab{display:none;}
+  .tab.active{display:block; animation:fadeIn 0.25s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  h2.section{
+    font-size:12.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold);
+    font-weight:800; margin:22px 0 12px; display:flex; align-items:center; gap:10px;
+  }
+  h2.section::after{content:""; flex:1; border-top:1px solid var(--line);}
+
+  .empty{
+    text-align:center; color:var(--ink-light); font-size:13px; padding:34px 16px;
+    border:1.5px dashed var(--line); border-radius:var(--radius); background:var(--surface-alt);
+  }
+
+  /* ---------------- Order rows (Sale tab) — modern cards, grid-ready ---------------- */
+  #orderForm{display:grid; grid-template-columns:1fr; gap:12px;}
+  .orow{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; box-shadow:var(--shadow);
+    display:flex; align-items:center; gap:12px;
+  }
+  .orow .oinfo{flex:1; min-width:0;}
+  .orow .oname{font-weight:700; font-size:14.5px;}
+  .orow .oprice{display:flex; align-items:center; gap:5px; margin-top:6px;}
+  .orow .oprice span{font-family:var(--font-m); font-size:12px; color:var(--ink-light);}
+  .orow .oprice input{
+    width:66px; padding:5px 7px; border:1px solid var(--line); border-radius:7px;
+    font-family:var(--font-m); font-size:12px; background:var(--surface-alt); color:var(--ink);
+  }
+  .orow .oamt{font-family:var(--font-m); font-size:11.5px; color:var(--green); margin-top:5px; min-height:14px; font-weight:600;}
+  .ocustom{display:flex; align-items:center; gap:6px; margin-top:9px;}
+  .ocustom input{flex:1; min-width:0; padding:8px 9px; border:1px solid var(--line); border-radius:8px; font-family:var(--font-m); font-size:12px; background:var(--surface-alt); color:var(--ink);}
+  .ocustom button{padding:8px 12px; border:1px solid var(--gold); color:var(--maroon); background:var(--gold-light); border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; white-space:nowrap;}
+
+  #customDraft{display:grid; grid-template-columns:1fr; gap:10px;}
+  .customline{
+    display:flex; align-items:center; justify-content:space-between;
+    background:var(--surface); border:1px solid var(--gold); border-radius:var(--radius);
+    padding:12px 14px; box-shadow:var(--shadow);
+  }
+  .customline .cinfo .cname{font-weight:700; font-size:13.5px;}
+  .customline .cinfo .cname .tag{color:var(--gold); font-weight:700; font-size:10.5px; text-transform:uppercase; margin-left:4px;}
+  .customline .cinfo .camt{font-family:var(--font-m); font-size:11.5px; color:var(--ink-light); margin-top:3px;}
+  .customline .cdel{background:none; border:none; color:var(--red); font-size:19px; cursor:pointer;}
+
+  .ostepper{display:flex; align-items:center; gap:10px; flex-shrink:0;}
+  .ostepper button{
+    width:34px; height:34px; border-radius:50%; border:none;
+    background:var(--maroon); color:#fff; font-size:18px; font-weight:700; cursor:pointer; line-height:1;
+    box-shadow:0 2px 6px rgba(122,39,49,0.3);
+  }
+  .ostepper button:active{background:var(--maroon-dark);}
+  .ostepper .oqty{font-family:var(--font-m); font-size:16px; font-weight:800; min-width:22px; text-align:center;}
+
+  .order-summary{
+    position:sticky; bottom:0; background:var(--bg);
+    margin-top:14px; padding:14px 0 4px;
+  }
+  .order-summary.floating{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow-lg); margin-top:16px;
+  }
+  .order-summary .srow{display:flex; justify-content:space-between; font-family:var(--font-m); font-size:17px; font-weight:800; margin-bottom:12px;}
+
+  /* ---------------- Forms ---------------- */
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:11.5px; color:var(--ink-light); text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; font-weight:700;}
+  .field input{
+    width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:12px;
+    background:var(--surface); font-size:15px; font-family:var(--font-d); color:var(--ink);
+  }
+  .field input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .btn{width:100%; padding:15px; border:none; border-radius:26px; font-weight:800; font-size:15px; letter-spacing:0.3px; cursor:pointer; transition:transform 0.1s;}
+  .btn:active{transform:scale(0.98);}
+  .btn:disabled{opacity:0.4;}
+  .btn-primary{background:var(--maroon); color:#fff; box-shadow:0 4px 14px rgba(122,39,49,0.35);}
+  .btn-secondary{background:var(--surface); color:var(--maroon); border:1.5px solid var(--maroon);}
+  .btn-danger{background:var(--red); color:#fff; box-shadow:0 4px 14px rgba(192,57,43,0.3);}
+  .btn-sm{padding:10px 14px; font-size:13px; width:auto; border-radius:20px;}
+
+  /* ---------------- Bills log ---------------- */
+  #billLog{display:grid; grid-template-columns:1fr; gap:12px;}
+  .bill-card{
+    border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px;
+    background:var(--surface); box-shadow:var(--shadow);
+  }
+  .bill-card .bhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .bill-card .bno{font-family:var(--font-m); font-weight:800; font-size:13px; color:var(--maroon);}
+  .bill-card .btime{font-family:var(--font-m); font-size:11px; color:var(--ink-light);}
+  .bill-card .bline{display:flex; justify-content:space-between; font-size:12.5px; font-family:var(--font-m); color:var(--ink-light); padding:3px 0;}
+  .bill-card .btotal{display:flex; justify-content:space-between; font-weight:800; font-family:var(--font-m); font-size:14.5px; margin-top:8px; border-top:1px dashed var(--line); padding-top:8px;}
+  .bill-card .bdel{background:none; border:none; color:var(--red); font-size:16px; cursor:pointer;}
+
+  /* ---------------- Products manage ---------------- */
+  #productList{display:grid; grid-template-columns:1fr; gap:10px;}
+  .plist-row{
+    display:flex; align-items:center; justify-content:space-between; padding:14px 16px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);
+  }
+  .plist-row .pinfo{display:flex; flex-direction:column;}
+  .plist-row .pinfo .n{font-weight:700; font-size:14.5px;}
+  .plist-row .pinfo .p{font-family:var(--font-m); font-size:12px; color:var(--ink-light); margin-top:3px;}
+  .plist-row .actions{display:flex; gap:8px;}
+  .icon-btn{background:var(--surface-alt); border:1px solid var(--line); border-radius:10px; padding:8px 11px; font-size:14px; cursor:pointer;}
+
+  /* in-app confirm overlay */
+  .overlay{
+    position:fixed; inset:0; background:rgba(46,29,22,0.55);
+    display:none; align-items:flex-end; justify-content:center; z-index:50;
+  }
+  .overlay.show{display:flex;}
+  .sheet{
+    background:var(--surface); width:100%; max-width:520px;
+    border-radius:22px 22px 0 0; padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 30px rgba(0,0,0,0.2);
+  }
+  .sheet p{margin:0 0 20px; font-size:14.5px; line-height:1.6;}
+  .sheet-actions{display:flex; gap:10px;}
+  .sheet-actions .btn{flex:1;}
+
+  /* inline product edit row */
+  .edit-row{
+    padding:14px 16px; background:var(--surface-alt); border:1.5px solid var(--gold); border-radius:var(--radius);
+  }
+  .edit-row .efields{display:flex; gap:8px; margin-bottom:10px;}
+  .edit-row .efields input{
+    padding:10px 11px; border:1px solid var(--line); border-radius:9px; background:var(--surface);
+    font-family:var(--font-d); font-size:14px; color:var(--ink);
+  }
+  .edit-row .efields input.ename{flex:1.4; min-width:0;}
+  .edit-row .efields input.eprice{flex:1; min-width:0; font-family:var(--font-m);}
+  .edit-row .eactions{display:flex; gap:8px;}
+  .edit-row .eactions .btn{flex:1; padding:10px;}
+
+  /* ---------------- End of day ---------------- */
+  .stat-card{
+    background:linear-gradient(135deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+    color:#FBF3E4; border-radius:var(--radius);
+    padding:22px; text-align:center; margin-bottom:18px; box-shadow:var(--shadow-lg);
+  }
+  .stat-card .label{font-size:11.5px; letter-spacing:1.5px; color:var(--gold-light); text-transform:uppercase; font-weight:700;}
+  .stat-card .value{font-family:var(--font-m); font-size:32px; font-weight:800; margin-top:8px;}
+
+  .diff-box{border-radius:var(--radius); padding:18px; text-align:center; margin:16px 0; font-weight:800; font-size:15px; display:none; box-shadow:var(--shadow);}
+  .diff-box.show{display:block;}
+  .diff-box.match{background:var(--green-bg); color:var(--green); border:1.5px solid var(--green);}
+  .diff-box.over{background:var(--green-bg); color:var(--green); border:1.5px solid var(--green);}
+  .diff-box.short{background:var(--red-bg); color:var(--red); border:1.5px solid var(--red);}
+
+  /* item-wise table */
+  table.itemstats{
+    width:100%; border-collapse:collapse; margin-bottom:10px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  table.itemstats th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:0.5px;
+    color:var(--surface); background:var(--maroon); padding:10px 12px; font-weight:700;
+  }
+  table.itemstats td{
+    padding:10px 12px; font-size:13px; border-bottom:1px solid var(--line); font-family:var(--font-m);
+  }
+  table.itemstats tr:last-child td{border-bottom:none;}
+  table.itemstats td.iname{font-family:var(--font-d); font-weight:600;}
+  table.itemstats th.num, table.itemstats td.num{text-align:right;}
+
+  /* ---------------- History ---------------- */
+  #historyList{display:grid; grid-template-columns:1fr; gap:12px;}
+  .hist-card{border:1px solid var(--line); border-radius:var(--radius); padding:16px; background:var(--surface); box-shadow:var(--shadow);}
+  .hist-card .hdate{font-weight:700; font-size:14px; font-family:var(--font-serif);}
+  .hist-card .hrow{display:flex; justify-content:space-between; font-family:var(--font-m); font-size:12.5px; margin-top:8px; color:var(--ink-light);}
+  .badge{display:inline-block; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; margin-top:8px;}
+  .badge.match{background:var(--green-bg); color:var(--green);}
+  .badge.short{background:var(--red-bg); color:var(--red);}
+  .badge.over{background:var(--green-bg); color:var(--green);}
+  .hist-card .toggle{background:none; border:none; color:var(--maroon); font-size:12px; font-weight:700; text-decoration:underline; padding:10px 0 0; cursor:pointer;}
+  .hist-detail{display:none; margin-top:10px;}
+  .hist-detail.show{display:block;}
+
+  /* ---------------- Bottom nav (mobile) / top tabs (desktop, via flex order) ---------------- */
+  nav.bottom{
+    position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+    width:100%; max-width:520px; background:var(--surface); border-top:1px solid var(--line);
+    display:flex; padding:6px 8px env(safe-area-inset-bottom); z-index:10;
+    box-shadow:0 -4px 16px rgba(46,29,22,0.08);
+  }
+  nav.bottom button{
+    flex:1; background:none; border:none; padding:9px 4px 7px; margin:0 3px;
+    display:flex; flex-direction:column; align-items:center; gap:3px; border-radius:14px;
+    color:var(--ink-light); font-family:var(--font-d); font-size:10px; letter-spacing:0.3px; cursor:pointer;
+  }
+  nav.bottom button .ic{font-size:19px;}
+  nav.bottom button.active{color:var(--maroon); font-weight:800; background:var(--gold-light);}
+
+  ::-webkit-scrollbar{width:0;height:0;}
+
+  /* =================== RESPONSIVE: TABLET =================== */
+  @media (min-width:640px){
+    body{padding:24px 0;}
+    #app{
+      max-width:680px; min-height:auto; border-radius:28px; overflow:hidden;
+      box-shadow:var(--shadow-lg); border:1px solid var(--line);
+    }
+    header.top{border-radius:0;}
+    main{padding:6px 28px 100px;}
+    .banner{margin:16px 28px 0;}
+    #orderForm{grid-template-columns:repeat(2,1fr);}
+    #productList{grid-template-columns:repeat(2,1fr);}
+    #billLog{grid-template-columns:repeat(2,1fr);}
+    #historyList{grid-template-columns:repeat(2,1fr);}
+    #customDraft{grid-template-columns:repeat(2,1fr);}
+    nav.bottom{max-width:680px; border-radius:0;}
+  }
+
+  /* =================== RESPONSIVE: DESKTOP =================== */
+  @media (min-width:1024px){
+    body{padding:32px 0;}
+    #app{
+      max-width:1120px; border-radius:28px; flex-direction:column;
+    }
+    header.top{padding:32px 40px 28px;}
+    .banner{margin:20px 40px 0;}
+    main{padding:10px 40px 60px;}
+
+    /* reorder: header -> banner -> nav (as a top tab bar) -> main */
+    header.top{order:0;}
+    .banner{order:1;}
+    nav.bottom{order:2;}
+    main{order:3;}
+
+    nav.bottom{
+      position:static; transform:none; max-width:none; width:auto;
+      justify-content:center; gap:6px; padding:14px 20px; border-top:none; border-bottom:1px solid var(--line);
+      box-shadow:none; background:var(--surface-alt);
+    }
+    nav.bottom button{flex:0 1 160px; flex-direction:row; font-size:13px; padding:11px 18px; gap:8px;}
+    nav.bottom button .ic{font-size:17px;}
+
+    #orderForm{grid-template-columns:repeat(3,1fr); gap:14px;}
+    #productList{grid-template-columns:repeat(3,1fr);}
+    #billLog{grid-template-columns:repeat(3,1fr);}
+    #historyList{grid-template-columns:repeat(3,1fr);}
+    #customDraft{grid-template-columns:repeat(3,1fr);}
+
+    .order-summary.floating{max-width:520px; margin-left:auto; margin-right:auto;}
+  }
+  /* ---------------- Reports tab ---------------- */
+  .barchart{
+    display:flex; align-items:flex-end; gap:8px; height:170px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 12px 10px; box-shadow:var(--shadow); margin-bottom:18px;
+  }
+  .bar-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:0;}
+  .bar-val{font-family:var(--font-m); font-size:9.5px; color:var(--ink-light); margin-bottom:4px; white-space:nowrap;}
+  .bar-fill{
+    width:62%; min-height:3px; border-radius:6px 6px 3px 3px;
+    background:linear-gradient(180deg, var(--gold) 0%, var(--maroon) 100%);
+  }
+  .bar-label{font-size:9.5px; color:var(--ink-light); margin-top:6px; font-family:var(--font-m);}
+
+  .stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:6px;}
+  .stat-tile{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px; text-align:center; box-shadow:var(--shadow);
+  }
+  .stat-tile .label{font-size:10.5px; letter-spacing:0.5px; color:var(--ink-light); text-transform:uppercase; font-weight:700;}
+  .stat-tile .value{font-family:var(--font-m); font-size:19px; font-weight:800; margin-top:6px; color:var(--maroon);}
+
+  .snap-row{
+    display:flex; align-items:center; justify-content:space-between; padding:12px 14px;
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; margin-bottom:8px; box-shadow:var(--shadow);
+  }
+  .snap-row .sinfo .sdate{font-weight:700; font-size:13px;}
+  .snap-row .sinfo .stag{font-size:11px; color:var(--ink-light); margin-top:2px;}
+
+  @media (min-width:640px){
+    .stats-grid{grid-template-columns:repeat(4,1fr);}
+  }
+  @media (min-width:1024px){
+    .barchart{height:200px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="ornament">&#10022;</div>
+    <h1>Sufi Nashta Point</h1>
+    <div class="tagline">Subah Ka Nashta, Shaam Ka Hisab</div>
+    <div class="datestamp" id="dateStamp"></div>
+  </header>
+
+  <div class="banner" id="closeBanner">
+    Pichlay din (<span id="pendingDate"></span>) ka hisab abhi band nahi hua.<br>
+    Pehle "Din Band" mein ja kar close karein, phir naya din shuru hoga.
+    <br><button onclick="goTab('endday')">Din Band Karein &rarr;</button>
+  </div>
+
+  <main>
+
+    <!-- ===== SALE TAB ===== -->
+    <section class="tab active" id="tab-sale">
+      <h2 class="section">Order Banayein</h2>
+      <div id="orderForm"></div>
+
+      <div id="customDraft"></div>
+
+      <div class="order-summary floating">
+        <div class="srow"><span>Order Total</span><span id="orderTotal">Rs 0</span></div>
+        <button class="btn btn-primary" id="genBillBtn" onclick="generateBill()" disabled>Bill Banayein</button>
+      </div>
+
+      <h2 class="section">Aaj Ke Bills</h2>
+      <div id="billLog"></div>
+      <div class="order-summary floating">
+        <div class="srow"><span>Aaj Ki Total Sale</span><span id="dayTotal">Rs 0</span></div>
+      </div>
+    </section>
+
+    <!-- ===== PRODUCTS TAB ===== -->
+    <section class="tab" id="tab-products">
+      <h2 class="section">Naya Item Add Karein</h2>
+      <div class="field">
+        <label>Item Ka Naam</label>
+        <input type="text" id="newPName" placeholder="Masalan: Chai">
+      </div>
+      <div class="field">
+        <label>Rate (Rs)</label>
+        <input type="number" id="newPPrice" placeholder="Masalan: 30" inputmode="decimal">
+      </div>
+      <button class="btn btn-primary" onclick="addProduct()">Item Add Karein</button>
+
+      <h2 class="section">Mojooda Items</h2>
+      <div id="productList"></div>
+    </section>
+
+    <!-- ===== END DAY TAB ===== -->
+    <section class="tab" id="tab-endday">
+      <h2 class="section">Din Band Karein</h2>
+      <div class="stat-card">
+        <div class="label">Software Ke Mutabiq Aaj Ki Sale</div>
+        <div class="value" id="edTotal">Rs 0</div>
+      </div>
+
+      <h2 class="section">Item-Wise Sale</h2>
+      <div id="itemStatsToday"></div>
+
+      <h2 class="section">Cash Milaayein</h2>
+      <div class="field">
+        <label>Cash Counter Mein Kitne Paisay Hain?</label>
+        <input type="number" id="cashCounted" placeholder="Rs" inputmode="decimal" oninput="updateDiff()">
+      </div>
+
+      <div class="diff-box" id="diffBox"></div>
+
+      <button class="btn btn-danger" id="closeDayBtn" onclick="closeDay()" disabled>Din Band Karein &amp; Save</button>
+      <p style="font-size:12px; color:var(--ink-light); text-align:center; margin-top:12px;">
+        Is se aaj ka hisab history mein save ho jayega aur naye din ke liye reset ho jayega.
+      </p>
+    </section>
+
+    <!-- ===== HISTORY TAB ===== -->
+    <section class="tab" id="tab-history">
+      <h2 class="section">Pichlay Dinon Ka Record</h2>
+      <div style="display:flex; gap:10px; margin-bottom:16px;">
+        <button class="btn btn-secondary btn-sm" onclick="exportData()">&#8681; Backup Save Karein</button>
+        <label class="btn btn-secondary btn-sm" style="text-align:center;">
+          &#8679; Backup Load Karein
+          <input type="file" accept=".json" style="display:none" onchange="importData(event)">
+        </label>
+      </div>
+      <div id="historyList"></div>
+
+      <h2 class="section">Khud-Ba-Khud Backup Points</h2>
+      <p style="font-size:12px; color:var(--ink-light); margin:-4px 0 12px;">Ye har "Din Band" par khud ban jate hain — kabhi kuch ghalat ho jaye to yahan se wapis a sakte hain.</p>
+      <div id="snapshotsList"></div>
+    </section>
+
+    <!-- ===== REPORTS TAB ===== -->
+    <section class="tab" id="tab-reports">
+      <h2 class="section">Pichlay 7 Din</h2>
+      <div id="barChart" class="barchart"></div>
+
+      <h2 class="section">Is Mahine Ka Khulasa</h2>
+      <div id="monthStats" class="stats-grid"></div>
+
+      <h2 class="section">Hamesha Ke Best Sellers</h2>
+      <div id="topItems"></div>
+
+      <h2 class="section">Cash Milaan Ka Record</h2>
+      <div id="cashRecord" class="stats-grid"></div>
+    </section>
+
+  </main>
+
+  <nav class="bottom">
+    <button class="navbtn active" data-tab="sale" onclick="goTab('sale')"><span class="ic">&#127869;</span>Sale</button>
+    <button class="navbtn" data-tab="products" onclick="goTab('products')"><span class="ic">&#128230;</span>Items</button>
+    <button class="navbtn" data-tab="endday" onclick="goTab('endday')"><span class="ic">&#128176;</span>Din Band</button>
+    <button class="navbtn" data-tab="reports" onclick="goTab('reports')"><span class="ic">&#128202;</span>Reports</button>
+    <button class="navbtn" data-tab="history" onclick="goTab('history')"><span class="ic">&#128220;</span>History</button>
+  </nav>
+
+  <!-- Generic confirm dialog (used instead of native confirm(), which fails in standalone/home-screen mode) -->
+  <div class="overlay" id="confirmOverlay">
+    <div class="sheet">
+      <p id="confirmMsg"></p>
+      <div class="sheet-actions">
+        <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+        <button class="btn btn-danger" id="confirmYesBtn">Haan, Karein</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ================= IndexedDB helper layer ================= */
+const DB_NAME = 'sufiNashtaDB';
+const DB_VERSION = 1;
+let dbInstance = null;
+
+function openDB(){
+  if(dbInstance) return Promise.resolve(dbInstance);
+  return new Promise((resolve, reject)=>{
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e)=>{
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains('products')) db.createObjectStore('products', {keyPath:'id'});
+      if(!db.objectStoreNames.contains('bills')){
+        const s = db.createObjectStore('bills', {keyPath:'billNo'});
+        s.createIndex('date', 'date', {unique:false});
+      }
+      if(!db.objectStoreNames.contains('dayClose')) db.createObjectStore('dayClose', {keyPath:'date'});
+      if(!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', {keyPath:'key'});
+      if(!db.objectStoreNames.contains('snapshots')) db.createObjectStore('snapshots', {keyPath:'id', autoIncrement:true});
+    };
+    req.onsuccess = (e)=>{ dbInstance = e.target.result; resolve(dbInstance); };
+    req.onerror = (e)=> reject(e.target.error);
+  });
+}
+async function dbGetAll(storeName){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const req = db.transaction(storeName,'readonly').objectStore(storeName).getAll();
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function dbGet(storeName, key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const req = db.transaction(storeName,'readonly').objectStore(storeName).get(key);
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function dbPut(storeName, value){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).put(value);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function dbPutMany(storeName, values){
+  if(!values || values.length===0) return;
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    const store = tx.objectStore(storeName);
+    values.forEach(v=>store.put(v));
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function dbDelete(storeName, key){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function dbClear(storeName){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(storeName,'readwrite');
+    tx.objectStore(storeName).clear();
+    tx.oncomplete = ()=>resolve();
+    tx.onerror = ()=>reject(tx.error);
+  });
+}
+async function dbQueryByIndex(storeName, indexName, value){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const req = db.transaction(storeName,'readonly').objectStore(storeName).index(indexName).getAll(value);
+    req.onsuccess = ()=>resolve(req.result);
+    req.onerror = ()=>reject(req.error);
+  });
+}
+async function getMeta(key, fallback){
+  const rec = await dbGet('meta', key);
+  return rec ? rec.value : fallback;
+}
+async function setMeta(key, value){
+  await dbPut('meta', {key, value});
+}
+function genId(){
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+}
+
+/* ================= Small utils ================= */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function dateToStr(d){
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(str){
+  const [y,m,d] = str.split('-');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d+' '+months[parseInt(m)-1]+' '+y;
+}
+function shortDayLabel(str){
+  const [y,m,d] = str.split('-');
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return d+' '+months[parseInt(m)-1];
+}
+function rs(n){
+  n = Math.round(n*100)/100;
+  return 'Rs ' + n.toLocaleString('en-IN');
+}
+function escapeHtml(str){
+  const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+}
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ================= In-app confirm dialog ================= */
+function showConfirm(message, onYes){
+  document.getElementById('confirmMsg').textContent = message;
+  const yesBtn = document.getElementById('confirmYesBtn');
+  const freshBtn = yesBtn.cloneNode(true);
+  yesBtn.parentNode.replaceChild(freshBtn, yesBtn);
+  freshBtn.addEventListener('click', function(){ closeConfirm(); onYes(); });
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+}
+
+/* ================= Seed items ================= */
+const SEED_PRODUCTS = [
+  {name:'Haleem', price:180},
+  {name:'Chany', price:180},
+  {name:'Biryani', price:300},
+  {name:'Kofta', price:180},
+  {name:'Korma', price:400},
+  {name:'Pa-ay', price:400},
+  {name:'Raita', price:50},
+  {name:'Naan', price:25},
+];
+
+/* ================= In-memory state (mirrors DB, kept in sync) ================= */
+let products = [];
+let todayBills = [];
+let currentOpenDate = todayStr();
+let billCounter = 1000;
+let pendingCloseNeeded = false;
+let orderQty = {};
+let customLines = [];
+let editingProductId = null;
+
+/* ================= One-time migration from the old localStorage version ================= */
+async function migrateFromLocalStorageIfNeeded(){
+  const already = await getMeta('migratedFromLocalStorage', false);
+  if(already) return;
+  try{
+    const oldProducts = JSON.parse(localStorage.getItem('stallHisab_products') || 'null');
+    const oldBills = JSON.parse(localStorage.getItem('stallHisab_todayBills') || 'null');
+    const oldHistory = JSON.parse(localStorage.getItem('stallHisab_history') || 'null');
+    const oldDate = localStorage.getItem('stallHisab_todayDate');
+    const oldBillCounter = JSON.parse(localStorage.getItem('stallHisab_billCounter') || 'null');
+
+    if(Array.isArray(oldProducts) && oldProducts.length > 0){
+      await dbPutMany('products', oldProducts);
+    }
+    if(Array.isArray(oldHistory)){
+      for(const h of oldHistory){
+        if(Array.isArray(h.fullBills)){
+          for(const b of h.fullBills){
+            await dbPut('bills', Object.assign({}, b, {date: h.date}));
+          }
+        }
+        await dbPut('dayClose', {
+          date: h.date, total: h.total, cash: h.cash, diff: h.diff,
+          billsCount: h.bills, itemStats: h.itemStats || [], closedAt: h.date
+        });
+      }
+    }
+    if(Array.isArray(oldBills) && oldBills.length > 0 && oldDate){
+      for(const b of oldBills){
+        await dbPut('bills', Object.assign({}, b, {date: oldDate}));
+      }
+      await setMeta('currentOpenDate', oldDate);
+    }
+    if(typeof oldBillCounter === 'number'){
+      await setMeta('billCounter', oldBillCounter);
+    }
+    await setMeta('migratedFromLocalStorage', true);
+  }catch(e){
+    console.error('Migration se koi masla hua:', e);
+  }
+}
+
+/* ================= Init ================= */
+async function init(){
+  await migrateFromLocalStorageIfNeeded();
+
+  products = await dbGetAll('products');
+  if(products.length === 0){
+    products = SEED_PRODUCTS.map(p=>Object.assign({id:genId()}, p));
+    await dbPutMany('products', products);
+  }
+
+  billCounter = await getMeta('billCounter', 1000);
+  currentOpenDate = await getMeta('currentOpenDate', todayStr());
+
+  document.getElementById('dateStamp').textContent = fmtDate(todayStr());
+
+  if(currentOpenDate !== todayStr()){
+    const pendingBills = await dbQueryByIndex('bills', 'date', currentOpenDate);
+    if(pendingBills.length > 0){
+      pendingCloseNeeded = true;
+      document.getElementById('pendingDate').textContent = fmtDate(currentOpenDate);
+      document.getElementById('closeBanner').classList.add('show');
+    } else {
+      currentOpenDate = todayStr();
+      await setMeta('currentOpenDate', currentOpenDate);
+    }
+  }
+
+  todayBills = await dbQueryByIndex('bills', 'date', currentOpenDate);
+
+  renderOrderForm();
+  renderCustomDraft();
+  renderBillLog();
+  renderProductList();
+  await renderHistory();
+  await renderSnapshotsList();
+}
+
+/* ================= Tabs ================= */
+function goTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.navbtn[data-tab="'+name+'"]').classList.add('active');
+  if(name === 'endday') renderEndDay();
+  if(name === 'reports') renderReports();
+}
+
+/* ================= Products ================= */
+async function addProduct(){
+  const nameEl = document.getElementById('newPName');
+  const priceEl = document.getElementById('newPPrice');
+  const name = nameEl.value.trim();
+  const price = parseFloat(priceEl.value);
+  if(!name){ alert('Item ka naam likhein'); return; }
+  if(isNaN(price) || price < 0){ alert('Sahi rate likhein'); return; }
+  const product = {id: genId(), name, price};
+  await dbPut('products', product);
+  products.push(product);
+  nameEl.value=''; priceEl.value='';
+  renderOrderForm();
+  renderProductList();
+}
+function deleteProduct(id){
+  showConfirm('Ye item delete karna hai?', async function(){
+    await dbDelete('products', id);
+    products = products.filter(p=>p.id!==id);
+    delete orderQty[id];
+    renderOrderForm();
+    renderProductList();
+  });
+}
+function startEditProduct(id){
+  editingProductId = id;
+  renderProductList();
+}
+function cancelEditProduct(){
+  editingProductId = null;
+  renderProductList();
+}
+async function saveEditProduct(id){
+  const nameEl = document.getElementById('edit-name-'+id);
+  const priceEl = document.getElementById('edit-price-'+id);
+  const name = nameEl.value.trim();
+  const price = parseFloat(priceEl.value);
+  if(!name){ alert('Item ka naam likhein'); return; }
+  if(isNaN(price) || price < 0){ alert('Sahi rate likhein'); return; }
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  p.name = name;
+  p.price = price;
+  await dbPut('products', p);
+  editingProductId = null;
+  renderOrderForm();
+  renderProductList();
+}
+function renderProductList(){
+  const list = document.getElementById('productList');
+  if(products.length === 0){
+    list.innerHTML = '<div class="empty">Koi item nahi hai.</div>';
+    return;
+  }
+  list.innerHTML = products.map(p=>{
+    if(editingProductId === p.id){
+      return `<div class="edit-row">
+        <div class="efields">
+          <input type="text" class="ename" id="edit-name-${p.id}" value="${escapeHtml(p.name)}">
+          <input type="number" inputmode="decimal" class="eprice" id="edit-price-${p.id}" value="${p.price}">
+        </div>
+        <div class="eactions">
+          <button class="btn btn-secondary" onclick="cancelEditProduct()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveEditProduct('${p.id}')">Save Karein</button>
+        </div>
+      </div>`;
+    }
+    return `<div class="plist-row">
+      <div class="pinfo">
+        <span class="n">${escapeHtml(p.name)}</span>
+        <span class="p">${rs(p.price)}</span>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" onclick="startEditProduct('${p.id}')">&#9998;</button>
+        <button class="icon-btn" onclick="deleteProduct('${p.id}')">&#128465;</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================= Order form (Sale tab) ================= */
+function renderOrderForm(){
+  const form = document.getElementById('orderForm');
+  if(products.length === 0){
+    form.innerHTML = '<div class="empty">Abhi koi item nahi hai.<br>"Items" tab mein ja kar item add karein.</div>';
+    return;
+  }
+  form.innerHTML = products.map(p=>{
+    const q = orderQty[p.id] || 0;
+    return `<div class="orow">
+      <div class="oinfo">
+        <div class="oname">${escapeHtml(p.name)}</div>
+        <div class="oprice"><span>Rs</span><input type="number" inputmode="decimal" id="price-${p.id}" value="${p.price}" oninput="updateRowAmt('${p.id}')"></div>
+        <div class="oamt" id="amt-${p.id}"></div>
+        <div class="ocustom">
+          <input type="number" inputmode="decimal" id="custom-${p.id}" placeholder="Custom Rs (masalan half plate)" ${pendingCloseNeeded?'disabled':''}>
+          <button onclick="addCustomLine('${p.id}')" ${pendingCloseNeeded?'disabled':''}>+ Add</button>
+        </div>
+      </div>
+      <div class="ostepper">
+        <button onclick="stepOrderQty('${p.id}', -1)" ${pendingCloseNeeded?'disabled':''}>&minus;</button>
+        <span class="oqty" id="qty-${p.id}">${q}</span>
+        <button onclick="stepOrderQty('${p.id}', 1)" ${pendingCloseNeeded?'disabled':''}>+</button>
+      </div>
+    </div>`;
+  }).join('');
+  products.forEach(p=>updateRowAmt(p.id));
+  updateOrderTotal();
+}
+
+/* ================= Custom amount lines ================= */
+function addCustomLine(productId){
+  const input = document.getElementById('custom-'+productId);
+  const amount = parseFloat(input.value);
+  if(isNaN(amount) || amount <= 0){ alert('Sahi Rs amount likhein'); return; }
+  const priceEl = document.getElementById('price-'+productId);
+  const price = parseFloat(priceEl.value) || 0;
+  const product = products.find(p=>p.id===productId);
+  const impliedQty = price > 0 ? Math.round((amount/price)*100)/100 : 0;
+  customLines.push({
+    tempId: genId(),
+    productId, name: product.name, price, qty: impliedQty, amount
+  });
+  input.value = '';
+  renderCustomDraft();
+  updateOrderTotal();
+}
+function removeCustomLine(tempId){
+  customLines = customLines.filter(c=>c.tempId!==tempId);
+  renderCustomDraft();
+  updateOrderTotal();
+}
+function renderCustomDraft(){
+  const container = document.getElementById('customDraft');
+  if(customLines.length === 0){ container.innerHTML=''; return; }
+  container.innerHTML = '<h2 class="section">Custom Items (Isi Order Mein)</h2>' + customLines.map(c=>
+    `<div class="customline">
+      <div class="cinfo">
+        <div class="cname">${escapeHtml(c.name)} <span class="tag">custom</span></div>
+        <div class="camt">&#8776;${c.qty} plate &middot; ${rs(c.amount)}</div>
+      </div>
+      <button class="cdel" onclick="removeCustomLine('${c.tempId}')">&#10005;</button>
+    </div>`
+  ).join('');
+}
+function stepOrderQty(id, delta){
+  const cur = orderQty[id] || 0;
+  const next = Math.max(0, cur + delta);
+  orderQty[id] = next;
+  document.getElementById('qty-'+id).textContent = next;
+  updateRowAmt(id);
+  updateOrderTotal();
+}
+function updateRowAmt(id){
+  const q = orderQty[id] || 0;
+  const priceEl = document.getElementById('price-'+id);
+  const price = parseFloat(priceEl.value) || 0;
+  const amtEl = document.getElementById('amt-'+id);
+  amtEl.textContent = q > 0 ? (q+' x '+rs(price)+' = '+rs(q*price)) : '';
+  updateOrderTotal();
+}
+function updateOrderTotal(){
+  let total = 0;
+  products.forEach(p=>{
+    const q = orderQty[p.id] || 0;
+    if(q>0){
+      const priceEl = document.getElementById('price-'+p.id);
+      const price = priceEl ? (parseFloat(priceEl.value)||0) : p.price;
+      total += q*price;
+    }
+  });
+  total += customLines.reduce((s,c)=>s+c.amount, 0);
+  document.getElementById('orderTotal').textContent = rs(total);
+  document.getElementById('genBillBtn').disabled = total <= 0 || pendingCloseNeeded;
+}
+
+/* ================= Bill generation ================= */
+async function generateBill(){
+  const lines = [];
+  let total = 0;
+  products.forEach(p=>{
+    const q = orderQty[p.id] || 0;
+    if(q>0){
+      const priceEl = document.getElementById('price-'+p.id);
+      const price = parseFloat(priceEl.value) || 0;
+      const amount = q*price;
+      lines.push({productId:p.id, name:p.name, price, qty:q, amount});
+      total += amount;
+    }
+  });
+  customLines.forEach(c=>{
+    lines.push({productId:c.productId, name:c.name, price:c.price, qty:c.qty, amount:c.amount});
+    total += c.amount;
+  });
+
+  if(lines.length===0) return;
+
+  billCounter += 1;
+  await setMeta('billCounter', billCounter);
+
+  const bill = {
+    billNo: billCounter,
+    date: currentOpenDate,
+    time: new Date().toTimeString().slice(0,5),
+    lines,
+    total
+  };
+  await dbPut('bills', bill);
+  todayBills.push(bill);
+
+  orderQty = {};
+  customLines = [];
+  renderOrderForm();
+  renderCustomDraft();
+  renderBillLog();
+}
+function deleteBill(billNo){
+  showConfirm('Bill #'+billNo+' delete karna hai?', async function(){
+    await dbDelete('bills', billNo);
+    todayBills = todayBills.filter(b=>b.billNo!==billNo);
+    renderBillLog();
+  });
+}
+function dayTotalAmount(bills){
+  return bills.reduce((sum,b)=>sum+b.total, 0);
+}
+function renderBillLog(){
+  const log = document.getElementById('billLog');
+  if(todayBills.length === 0){
+    log.innerHTML = '<div class="empty">Abhi tak koi bill nahi bana.</div>';
+  } else {
+    log.innerHTML = todayBills.slice().reverse().map(b=>
+      `<div class="bill-card">
+        <div class="bhead">
+          <span class="bno">Bill #${b.billNo} &middot; ${b.time}</span>
+          <button class="bdel" onclick="deleteBill(${b.billNo})">&#10005;</button>
+        </div>
+        ${b.lines.map(l=>`<div class="bline"><span>${escapeHtml(l.name)} x${l.qty}</span><span>${rs(l.amount)}</span></div>`).join('')}
+        <div class="btotal"><span>Total</span><span>${rs(b.total)}</span></div>
+      </div>`
+    ).join('');
+  }
+  document.getElementById('dayTotal').textContent = rs(dayTotalAmount(todayBills));
+}
+
+/* ================= Item-wise stats ================= */
+function computeItemStats(bills){
+  const stats = {};
+  bills.forEach(b=>{
+    b.lines.forEach(l=>{
+      if(!stats[l.name]) stats[l.name] = {qty:0, revenue:0};
+      stats[l.name].qty += l.qty;
+      stats[l.name].revenue += l.amount;
+    });
+  });
+  return Object.entries(stats)
+    .map(([name, s])=>({name, qty:s.qty, revenue:s.revenue}))
+    .sort((a,b)=>b.revenue-a.revenue);
+}
+function renderItemStatsTable(stats, limit){
+  const rows = limit ? stats.slice(0, limit) : stats;
+  if(rows.length===0) return '<div class="empty">Koi sale nahi hui.</div>';
+  return `<table class="itemstats">
+    <tr><th>Item</th><th class="num">Qty</th><th class="num">Sale</th></tr>
+    ${rows.map(s=>`<tr><td class="iname">${escapeHtml(s.name)}</td><td class="num">${s.qty}</td><td class="num">${rs(s.revenue)}</td></tr>`).join('')}
+  </table>`;
+}
+
+/* ================= End of day ================= */
+function renderEndDay(){
+  const total = dayTotalAmount(todayBills);
+  document.getElementById('edTotal').textContent = rs(total);
+  document.getElementById('itemStatsToday').innerHTML = renderItemStatsTable(computeItemStats(todayBills));
+  document.getElementById('cashCounted').value = '';
+  document.getElementById('diffBox').classList.remove('show');
+  document.getElementById('closeDayBtn').disabled = true;
+}
+function updateDiff(){
+  const cashEl = document.getElementById('cashCounted');
+  const box = document.getElementById('diffBox');
+  const btn = document.getElementById('closeDayBtn');
+  const cash = parseFloat(cashEl.value);
+  if(isNaN(cash)){ box.classList.remove('show'); btn.disabled = true; return; }
+  const total = dayTotalAmount(todayBills);
+  const diff = Math.round((cash - total)*100)/100;
+  box.classList.add('show');
+  btn.disabled = false;
+  if(diff === 0){ box.className='diff-box show match'; box.textContent='Match! Cash bilkul theek hai.'; }
+  else if(diff > 0){ box.className='diff-box show over'; box.textContent='Cash mein '+rs(diff)+' zyada hai.'; }
+  else { box.className='diff-box show short'; box.textContent='Cash mein '+rs(Math.abs(diff))+' kam hai.'; }
+}
+function closeDay(){
+  const cash = parseFloat(document.getElementById('cashCounted').value);
+  if(isNaN(cash)){ alert('Pehle cash amount likhein'); return; }
+  const total = dayTotalAmount(todayBills);
+  const diff = Math.round((cash-total)*100)/100;
+
+  showConfirm('Din band karna hai? Ye action wapis nahi ho sakta.', async function(){
+    const itemStats = computeItemStats(todayBills);
+    const closedDate = currentOpenDate;
+
+    await dbPut('dayClose', {
+      date: closedDate, total, cash, diff,
+      billsCount: todayBills.length, itemStats,
+      closedAt: new Date().toISOString()
+    });
+
+    await createAutoSnapshot();
+    await triggerAutoBackupDownload();
+
+    currentOpenDate = todayStr();
+    await setMeta('currentOpenDate', currentOpenDate);
+    pendingCloseNeeded = false;
+    document.getElementById('closeBanner').classList.remove('show');
+    todayBills = await dbQueryByIndex('bills', 'date', currentOpenDate);
+
+    renderOrderForm();
+    renderBillLog();
+    await renderHistory();
+    await renderSnapshotsList();
+    alert('Din band ho gaya. Backup file bhi download ho gayi hai. Naya din shuru!');
+    goTab('sale');
+  });
+}
+
+/* ================= History ================= */
+async function renderHistory(){
+  const list = document.getElementById('historyList');
+  const closedDays = await dbGetAll('dayClose');
+  closedDays.sort((a,b)=> a.date < b.date ? 1 : -1);
+  if(closedDays.length === 0){
+    list.innerHTML = '<div class="empty">Abhi koi record nahi hai.</div>';
+    return;
+  }
+  list.innerHTML = closedDays.map((h, idx)=>{
+    let badgeClass, badgeText;
+    if(h.diff === 0){ badgeClass='match'; badgeText='Match'; }
+    else if(h.diff > 0){ badgeClass='over'; badgeText=rs(h.diff)+' Zyada'; }
+    else { badgeClass='short'; badgeText=rs(Math.abs(h.diff))+' Kam'; }
+    return `<div class="hist-card">
+      <div class="hdate">${fmtDate(h.date)}</div>
+      <div class="hrow"><span>Sale</span><span>${rs(h.total)}</span></div>
+      <div class="hrow"><span>Cash</span><span>${rs(h.cash)}</span></div>
+      <div class="hrow"><span>Bills</span><span>${h.billsCount}</span></div>
+      <span class="badge ${badgeClass}">${badgeText}</span>
+      <div><button class="toggle" onclick="toggleHistDetail(${idx})">Item-wise tafseel dekhein</button></div>
+      <div class="hist-detail" id="hdetail-${idx}">${renderItemStatsTable(h.itemStats||[])}</div>
+    </div>`;
+  }).join('');
+}
+function toggleHistDetail(idx){
+  document.getElementById('hdetail-'+idx).classList.toggle('show');
+}
+
+/* ================= Reports ================= */
+async function renderReports(){
+  const allBills = await dbGetAll('bills');
+  const allClosed = await dbGetAll('dayClose');
+
+  /* --- Last 7 days bar chart --- */
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(dateToStr(d));
+  }
+  const totalsByDate = {};
+  allBills.forEach(b=>{
+    totalsByDate[b.date] = (totalsByDate[b.date]||0) + b.total;
+  });
+  const max = Math.max(1, ...days.map(ds=>totalsByDate[ds]||0));
+  document.getElementById('barChart').innerHTML = days.map(ds=>{
+    const val = totalsByDate[ds] || 0;
+    const pct = Math.max(2, Math.round((val/max)*100));
+    return `<div class="bar-col">
+      <div class="bar-val">${val>0? val.toLocaleString('en-IN') : ''}</div>
+      <div class="bar-fill" style="height:${pct}%"></div>
+      <div class="bar-label">${shortDayLabel(ds)}</div>
+    </div>`;
+  }).join('');
+
+  /* --- This month summary --- */
+  const now = new Date();
+  const monthPrefix = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  const monthBills = allBills.filter(b=>b.date.startsWith(monthPrefix));
+  const monthTotalsByDate = {};
+  monthBills.forEach(b=>{ monthTotalsByDate[b.date] = (monthTotalsByDate[b.date]||0) + b.total; });
+  const monthDaysWorked = Object.keys(monthTotalsByDate).length;
+  const monthTotal = monthBills.reduce((s,b)=>s+b.total,0);
+  const monthAvg = monthDaysWorked > 0 ? monthTotal / monthDaysWorked : 0;
+  const bestDayEntry = Object.entries(monthTotalsByDate).sort((a,b)=>b[1]-a[1])[0];
+
+  document.getElementById('monthStats').innerHTML = `
+    <div class="stat-tile"><div class="label">Is Mahine Ki Sale</div><div class="value">${rs(monthTotal)}</div></div>
+    <div class="stat-tile"><div class="label">Kaam Ke Din</div><div class="value">${monthDaysWorked}</div></div>
+    <div class="stat-tile"><div class="label">Rozana Average</div><div class="value">${rs(monthAvg)}</div></div>
+    <div class="stat-tile"><div class="label">Best Din</div><div class="value" style="font-size:14px;">${bestDayEntry ? fmtDate(bestDayEntry[0]) : '-'}</div></div>
+  `;
+
+  /* --- All-time top sellers --- */
+  const topStats = computeItemStats(allBills);
+  document.getElementById('topItems').innerHTML = renderItemStatsTable(topStats, 5);
+
+  /* --- Cash match record --- */
+  const totalDays = allClosed.length;
+  const matchedDays = allClosed.filter(d=>d.diff===0).length;
+  const shortDays = allClosed.filter(d=>d.diff<0).length;
+  const netDiff = allClosed.reduce((s,d)=>s+d.diff, 0);
+
+  document.getElementById('cashRecord').innerHTML = `
+    <div class="stat-tile"><div class="label">Total Band Din</div><div class="value">${totalDays}</div></div>
+    <div class="stat-tile"><div class="label">Match Hue Din</div><div class="value">${matchedDays}</div></div>
+    <div class="stat-tile"><div class="label">Kam Wale Din</div><div class="value">${shortDays}</div></div>
+    <div class="stat-tile"><div class="label">Kul Farq</div><div class="value" style="color:${netDiff<0?'var(--red)':'var(--green)'}">${netDiff>=0?'+':''}${rs(netDiff)}</div></div>
+  `;
+}
+
+/* ================= Auto-backup: snapshots + auto file download ================= */
+async function createAutoSnapshot(){
+  const productsAll = await dbGetAll('products');
+  const billsAll = await dbGetAll('bills');
+  const dayCloseAll = await dbGetAll('dayClose');
+  const bc = await getMeta('billCounter', billCounter);
+
+  await dbPut('snapshots', {
+    createdAt: new Date().toISOString(),
+    data: {products: productsAll, bills: billsAll, dayClose: dayCloseAll, billCounter: bc}
+  });
+
+  const all = await dbGetAll('snapshots');
+  if(all.length > 15){
+    all.sort((a,b)=>a.id-b.id);
+    const toDelete = all.slice(0, all.length-15);
+    for(const s of toDelete) await dbDelete('snapshots', s.id);
+  }
+}
+async function triggerAutoBackupDownload(){
+  const productsAll = await dbGetAll('products');
+  const billsAll = await dbGetAll('bills');
+  const dayCloseAll = await dbGetAll('dayClose');
+  const bc = await getMeta('billCounter', billCounter);
+  downloadJSON(
+    {products:productsAll, bills:billsAll, dayClose:dayCloseAll, billCounter:bc, exportedAt:new Date().toISOString(), auto:true},
+    'sufi-nashta-auto-backup-' + todayStr() + '.json'
+  );
+}
+async function renderSnapshotsList(){
+  const el = document.getElementById('snapshotsList');
+  const all = await dbGetAll('snapshots');
+  all.sort((a,b)=>b.id-a.id);
+  const recent = all.slice(0,5);
+  if(recent.length === 0){
+    el.innerHTML = '<div class="empty" style="padding:16px;">Abhi koi auto-backup point nahi bana. Ye "Din Band" karne par khud ban jayega.</div>';
+    return;
+  }
+  el.innerHTML = recent.map(s=>{
+    const dt = new Date(s.createdAt);
+    const label = dt.toLocaleDateString('en-GB') + ' &middot; ' + dt.toTimeString().slice(0,5);
+    return `<div class="snap-row">
+      <div class="sinfo"><div class="sdate">${label}</div><div class="stag">Auto-backup point</div></div>
+      <button class="icon-btn" onclick="restoreSnapshot(${s.id})">Restore</button>
+    </div>`;
+  }).join('');
+}
+function restoreSnapshot(id){
+  showConfirm('Is backup point par wapis jana hai? Mojooda data overwrite ho jayega.', async function(){
+    const snap = await dbGet('snapshots', id);
+    if(!snap) return;
+    const d = snap.data;
+    await dbClear('products'); await dbPutMany('products', d.products||[]);
+    await dbClear('bills'); await dbPutMany('bills', d.bills||[]);
+    await dbClear('dayClose'); await dbPutMany('dayClose', d.dayClose||[]);
+    billCounter = d.billCounter || billCounter;
+    await setMeta('billCounter', billCounter);
+
+    products = await dbGetAll('products');
+    currentOpenDate = await getMeta('currentOpenDate', todayStr());
+    todayBills = await dbQueryByIndex('bills', 'date', currentOpenDate);
+
+    renderOrderForm();
+    renderProductList();
+    renderBillLog();
+    await renderHistory();
+    await renderSnapshotsList();
+    alert('Backup restore ho gaya.');
+  });
+}
+
+/* ================= Manual backup export / import ================= */
+async function exportData(){
+  const productsAll = await dbGetAll('products');
+  const billsAll = await dbGetAll('bills');
+  const dayCloseAll = await dbGetAll('dayClose');
+  const bc = await getMeta('billCounter', billCounter);
+  downloadJSON(
+    {products:productsAll, bills:billsAll, dayClose:dayCloseAll, billCounter:bc, exportedAt:new Date().toISOString()},
+    'sufi-nashta-backup-' + todayStr() + '.json'
+  );
+}
+function importData(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    let data;
+    try{
+      data = JSON.parse(e.target.result);
+    }catch(err){
+      alert('Ye file sahi backup nahi hai.');
+      return;
+    }
+    showConfirm('Backup load karne se mojooda data overwrite ho jayega. Continue karein?', async function(){
+      await dbClear('products'); await dbPutMany('products', data.products||[]);
+      await dbClear('bills'); await dbPutMany('bills', data.bills||[]);
+      await dbClear('dayClose'); await dbPutMany('dayClose', data.dayClose||[]);
+      if(typeof data.billCounter === 'number'){
+        billCounter = data.billCounter;
+        await setMeta('billCounter', billCounter);
+      }
+      products = await dbGetAll('products');
+      currentOpenDate = await getMeta('currentOpenDate', todayStr());
+      todayBills = await dbQueryByIndex('bills', 'date', currentOpenDate);
+      orderQty = {};
+      renderOrderForm();
+      renderProductList();
+      renderBillLog();
+      await renderHistory();
+      await renderSnapshotsList();
+      alert('Backup load ho gaya.');
+    });
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+init();
+
+/* Register service worker for offline installability (only works when hosted over http/https, e.g. GitHub Pages) */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(err=>console.log('SW register failed:', err));
+  });
+}
+
+</script>
+</body>
+</html>
